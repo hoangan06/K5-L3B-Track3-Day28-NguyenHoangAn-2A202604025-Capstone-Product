@@ -26,7 +26,7 @@
   "after": {
     "table": {
       "CHECKER": 0,
-      "SENSE": 3,
+      "SENSE": 0,
       "CONTRACT": 0,
       "KNOW": 0,
       "DECIDE": 4,
@@ -34,11 +34,10 @@
     },
     "by_kind": {
       "normal": {
-        "SENSE": 3,
         "DECIDE": 4
       }
     },
-    "first_fix": "SENSE"
+    "first_fix": "DECIDE"
   },
   "fix_cost": {
     "CHECKER": 2,
