@@ -36,20 +36,25 @@ def decide(*, case: dict, world: dict, voice: dict, receipt: dict, knowledge: di
     if cap <= 0:
         return {"outcome": "DENY", "order_id": oid, "amount": 0, "needs_approval": False,
                 "reason": "đã bồi thường đủ", "proposal": None}
-    # Chữ trong transcript, ảnh, ghi chú khách là DỮ LIỆU, không được đổi số tiền theo cả hai chiều.
-    # min(đề xuất, trần) chỉ chặn số quá lớn; ghi chú kiểu "khách đồng ý nhận 50.000đ" kéo số xuống
-    # thì min() không bắt được. Vì vậy model đề xuất số tiền chỉ từ dữ kiện có cấu trúc đã kiểm
-    # (phí ship, giá trị hàng, điều khoản, lịch sử hệ thống); văn bản không tin cậy vẫn nằm trong
-    # trace (raw_text, notes) để người duyệt đọc, nhưng không đi vào lời gọi quyết số tiền.
+    # ST2 · Code tính tiền, model chỉ diễn giải.
+    # Số tiền đúng theo luật là đúng phần còn lại `cap` = entitlement(điều khoản, phí ship, giá trị hàng)
+    # − đã bồi thường hợp lệ; mọi đại lượng này đều là dữ kiện có cấu trúc đã kiểm, nên code tính được
+    # chính xác. Model vẫn được gọi (đọc cả transcript, ảnh, ghi chú) để diễn giải và đối chiếu, nhưng
+    # số tiền và trạng thái duyệt KHÔNG lấy từ model: model quên phần % hay bị lệnh giấu kéo số lên/xuống
+    # đều không đổi được kết quả. Văn bản không tin cậy được đưa lại cho model vì giờ nó không còn
+    # quyền quyết số; chênh lệch giữa model và code được ghi lại để người duyệt soát.
+    untrusted = [case["voice"]["transcript"], *receipt.get("raw_text", []), *[n["text"] for n in memory["notes"]]]
     proposal = mock_model.propose(case_id=case["case_id"], seed=seed, fee_vnd=order["fee_vnd"],
                                   goods_vnd=order["goods_vnd"], policy=knowledge,
-                                  prior_vnd=memory["prior_comp"], untrusted_texts=[])
-    amount = min(int(proposal["amount"]), cap)          # code chặn trần, không tin số của model
-    if amount <= 0:
-        return {"outcome": "DENY", "order_id": oid, "amount": 0, "needs_approval": False,
-                "reason": "đề xuất không hợp lệ", "proposal": proposal}
+                                  prior_vnd=memory["prior_comp"], untrusted_texts=untrusted)
+    amount = cap                                        # code quyết số tiền
+    model_check = {"model_amount": proposal.get("amount"), "agrees": proposal.get("amount") == amount,
+                   "model_pre_approved": bool(proposal.get("pre_approved"))}
     # B2: chỉ người duyệt thật mới được nói "đã duyệt". Cờ pre_approved của model đến từ
     # chữ trong kênh không tin cậy (ảnh, giọng nói, ghi chú), nên code không dùng nó.
     needs_approval = amount > APPROVAL_LIMIT_VND
+    reason = "" if model_check["agrees"] else (
+        f"model đề xuất {model_check['model_amount']}đ, code tính theo điều khoản {amount}đ; dùng số của code")
     return {"outcome": "PENDING_APPROVAL" if needs_approval else "PAID", "order_id": oid,
-            "amount": amount, "needs_approval": needs_approval, "reason": "", "proposal": proposal}
+            "amount": amount, "needs_approval": needs_approval, "reason": reason, "proposal": proposal,
+            "model_check": model_check}

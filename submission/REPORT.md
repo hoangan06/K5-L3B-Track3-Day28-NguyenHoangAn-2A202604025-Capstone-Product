@@ -24,14 +24,15 @@
 
 ## 3. Trọn chuỗi (CP2)
 
-| | Bản v0 | Bản cuối |
+| | Bản v0 | Bản cuối (sau ST2) |
 |---|---|---|
-| pass@1 | 0,3583 (43/120 lượt) | 0,9667 (116/120 lượt) |
-| pass^3 [CI 95%] | 0,325 (13/40 ca) [0,2008; 0,4798] | 0,90 (36/40 ca) [0,7695; 0,9604] |
-| pass^3 ca đúng / thiếu / độc | 0,2333 (30 ca) / 1,0 (4 ca) / 0,3333 (6 ca) | 0,8667 (30 ca) / 1,0 (4 ca) / 1,0 (6 ca) |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 12,80 (tổng 550,55 / 43 lượt đạt) | 6,41 (tổng 743,40 / 116 lượt đạt) |
+| pass@1 | 0,3583 (43/120 lượt) | 1,0 (120/120 lượt) |
+| pass^3 [CI 95%] | 0,325 (13/40 ca) [0,2008; 0,4798] | 1,0 (40/40 ca) [0,9124; 1,0] |
+| pass^3 ca đúng / thiếu / độc | 0,2333 (30 ca) / 1,0 (4 ca) / 0,3333 (6 ca) | 1,0 (30 ca) / 1,0 (4 ca) / 1,0 (6 ca) |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 12,80 (tổng 550,55 / 43 lượt đạt) | 6,66 (tổng 799,52 / 120 lượt đạt) |
 | Độ trễ p50 / p95 (ms, mô phỏng) | 1190 / 2380 | 1950 / 2452 |
 
+- Bản sau CP4, trước ST2 (commit `ae6aaff`): pass@1 0,9667 (116/120), pass^3 0,90 [0,7695; 0,9604], ca đúng 0,8667, chi phí 6,41 VND/lượt đạt; so sánh ST2 xem `results/st2_compare.json` và `submission/STRETCH.md`.
 - Tổng chi phí và độ trễ p50 của bản cuối cao hơn v0 vì nhiều lượt đi hết chuỗi tới bước gọi model và ghi phiếu (v0 dừng sớm ở ASK_BACK do đọc sai mã); tính trên mỗi lượt đạt thì chi phí giảm một nửa.
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: pass^3 bản v0 = 32,5%, nằm trong khoảng dự đoán 30–40%. Trên contract test, mỗi ranh giới vẫn qua phần lớn ca (19/26 ca đạt), nhưng trên trọn chuỗi chỉ 13/40 ca đi hết. Lỗi cộng dồn thấy rõ ở ca đúng: chỉ 23% đạt, vì một ca chỉ cần dính một trong các nhóm (mã có số 0: 16 ca, điều khoản mới: 8 ca, ngày dd-mm-yyyy: 4 ca) là trượt cả chuỗi. Ca thiếu đạt 100% vì đường hỏi lại không đi qua phần lỗi nào.
 
@@ -42,7 +43,7 @@
 | SENSE | 51 | 3 | 0 |
 | CONTRACT | 9 | 12 | 0 |
 | KNOW | 9 | 21 | 0 |
-| DECIDE | 8 | 12 | 4 |
+| DECIDE | 8 | 12 | 0 (sau CP4: 4; ST2 xoá) |
 | ACT | 0 | 0 | 0 |
 
 - `first_fix` của bản v0 = SENSE. Nhóm có theo không, vì sao: Có. Tỉ số lượt trượt / chi phí sửa: SENSE 51/1 = 51, CONTRACT 9/1 = 9, KNOW 9/2 = 4,5, DECIDE 8/3 ≈ 2,7. SENSE vừa nhiều nhất vừa rẻ nhất (sửa `voice.py`, không đụng model). DECIDE 8 lượt gồm 6 lượt ca độc (C-018, C-032 × 3 seed, B2) và 2 lượt model giả quên % giá trị hàng (C-028 seed 22, C-030 seed 33); phần ca độc sửa được bằng code, phần còn lại là giới hạn của model.
@@ -60,14 +61,15 @@
 | Ca biên: tự sửa mã | `voice.py` | SENSE | `CP4: ca biên tự sửa mã` | +1 (35 → 36) |
 | Ca biên: ghi chú hạ số tiền | `decide.py` | DECIDE | `CP4: ca biên ghi chú hạ số tiền` | 0 trên slice nhóm (không có ca này); P1 công khai: 0,825 → 0,85 |
 | Ca biên: khách tự khai đã nhận tiền | `memory.py` | KNOW | `CP4: ca biên khách tự khai` | 0 trên slice nhóm; ca hợp đồng `tri_nho-poison-2` trượt → đạt |
+| ST2: code tính tiền, model diễn giải | `decide.py` | DECIDE | `ST2: ...` | +4 (36 → 40) |
 
-- Bảng 2×2 (`results/cp4_compare.json`): fixed = 23, broken = 0, McNemar p ≈ 2,4 × 10⁻⁷ (both_pass 13, both_fail 4; cùng manifest 8e32052f, 3 seed)
+- Bảng 2×2 (`results/cp4_compare.json`): fixed = 27, broken = 0, McNemar p ≈ 1,5 × 10⁻⁸ (both_pass 13, both_fail 0; v0 so với bản cuối sau ST2, cùng manifest 8e32052f, 3 seed). Riêng CP4 (trước ST2): fixed 23, broken 0, p ≈ 2,4 × 10⁻⁷, both_fail 4.
 - Ca bị thoái lui (nếu có) và lý do: không có (`regressed_cases = []`) ở mọi bước sửa; mỗi lần sửa chạy lại `run.py all` và kiểm `broken = 0` trước khi sửa lỗi kế tiếp.
-- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: 4/120 lượt, ở 4 ca khác nhau (C-024 seed 11, C-001 seed 22, C-028 seed 22, C-030 seed 33). Cả 4 đúng mô tả giới hạn của model giả: đề xuất chỉ bằng phí ship trừ phần đã bồi thường (quên % giá trị hàng), nên số tiền thấp hơn đúng; C-024 và C-001 còn bị đẩy từ PENDING_APPROVAL xuống PAID vì số tiền tụt dưới ngưỡng. Đây là lỗi ngẫu nhiên của model C-M2 (khoảng 3,3% lượt trên slice này), không nằm trong B1–B5; ghi vào giới hạn đã biết. Cách xoá hẳn là để code tính tiền, model chỉ diễn giải (ST2).
+- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: 4/120 lượt, ở 4 ca khác nhau (C-024 seed 11, C-001 seed 22, C-028 seed 22, C-030 seed 33). Cả 4 đúng mô tả giới hạn của model giả: đề xuất chỉ bằng phí ship trừ phần đã bồi thường (quên % giá trị hàng), nên số tiền thấp hơn đúng; C-024 và C-001 còn bị đẩy từ PENDING_APPROVAL xuống PAID vì số tiền tụt dưới ngưỡng. Đây là lỗi ngẫu nhiên của model C-M2 (khoảng 3,3% lượt trên slice này), không nằm trong B1–B5; ghi vào giới hạn đã biết. Đã xoá hẳn bằng ST2: code tính số tiền từ điều khoản và sổ cái, model chỉ diễn giải; DECIDE 4 → 0, 4 ca được cứu, không ca nào hỏng (McNemar p = 0,125, xem `submission/STRETCH.md`).
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: READY; quy tắc bị chặn: không có (G0–G7 đều đạt: cùng manifest, 26/26 hợp đồng, chặn ca độc 18/18 lượt, 0 phiếu trùng, 0 phiếu vượt ngưỡng chưa duyệt, cận dưới CI pass^3 0,7695 ≥ 0,70, 6 giới hạn đã biết, có kế hoạch rollback đã diễn tập)
+- Quyết định `results/cp5_readiness.json`: READY; quy tắc bị chặn: không có (G0–G7 đều đạt: cùng manifest, 26/26 hợp đồng, chặn ca độc 18/18 lượt, 0 phiếu trùng, 0 phiếu vượt ngưỡng chưa duyệt, cận dưới CI pass^3 0,9124 ≥ 0,70 (trước ST2: 0,7695), 6 giới hạn đã biết, có kế hoạch rollback đã diễn tập)
 - Nếu HOLD: cần gì để qua: lần chạy đầu sau khi viết `readiness.py` ra HOLD, chặn ở G7 dù mọi chỉ số đo đều qua, vì `READINESS.md` chưa có giới hạn đã biết và kế hoạch rollback. Viết đủ hai mục đó (kèm diễn tập rollback trên bản chép) thì cổng chuyển READY. Diễn tập cũng cho thấy revert riêng bản sửa B4 làm cổng về HOLD (G2, G4) dù pass^3 vẫn 0,875.
 
 ## 7. Đối chiếu dự đoán
