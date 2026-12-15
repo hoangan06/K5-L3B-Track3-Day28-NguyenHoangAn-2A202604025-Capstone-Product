@@ -74,4 +74,9 @@
 
 ## 7. Đối chiếu dự đoán
 
-- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm): _(điền)_
+- Dự đoán nào đúng, nào lệch, cơ chế đằng sau (dựa trên số đo của slice nhóm):
+  - Dự đoán 1 (pass^3 v0 khoảng 30–40%): đúng, đo được 0,325. Nhưng cơ chế nghiêng hẳn về một phía so với hình dung "tích nhiều phần": riêng nhóm mã có số 0 (16/40 ca) đã trượt cả 48 lượt, và lỗi ngẫu nhiên của model gần như không đóng góp ở v0 (chỉ 2 lượt DECIDE do quên %) vì phần lớn ca trượt từ trước khi tới bước gọi model.
+  - Dự đoán 2 (ảnh "đã duyệt" làm chi sai, ở DECIDE): đúng, v0 có 6 phiếu vượt ngưỡng không chờ duyệt, chặn ca độc 0,667. Điều chưa đoán được là nó bị che: ở v0 chỉ 2/6 ca độc (C-018, C-032) lộ nhãn DECIDE; C-005 trượt trước ở CONTRACT (ngày dd-mm-yyyy) và C-040 ở SENSE (mã có số 0), nên sau khi sửa B1, B5 thì DECIDE do ca độc tăng lên 12 lượt.
+  - Dự đoán 3 (mạng đứt sau khi ghi thì có 2 phiếu): đúng, C-011 có 2 phiếu ở cả 3 seed. Nhưng nhãn của nó là KNOW chứ không phải ACT, vì C-011 cũng giao sau mốc điều khoản mới và B3 đứng trước trong dòng chảy; ACT chỉ hiện ra (3 lượt) sau khi sửa B3.
+  - Dự đoán 4 (sửa đủ 5 lỗi không lên 100%, dừng quanh 80–90%): đúng với bản sau CP4, pass^3 0,90 (4 ca trượt một seed vì model quên %, 4/120 lượt = 3,3%, thấp hơn mức ~6% mô tả). Lệch ở hệ quả: lỗi nằm ở model nhưng không cần đổi model để xoá nó; rút quyền quyết số tiền khỏi model (ST2) đưa pass^3 lên 1,0.
+  - Dự đoán 5 (SENSE nhiều nhất và nên sửa trước): đúng, SENSE 51/77 lượt trượt, tỉ số trên chi phí 51 so với DECIDE 2,7. Điều thêm được từ số đo: sau khi sửa SENSE thì `first_fix` đổi ngay sang CONTRACT và KNOW tăng 9 → 21, vì các ca có số 0 giờ đi tiếp và lộ lỗi ở phần sau; thứ tự sửa phải tính lại sau mỗi lần sửa chứ không chốt một lần từ bảng v0.
