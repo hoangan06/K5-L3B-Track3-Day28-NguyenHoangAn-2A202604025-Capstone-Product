@@ -1,11 +1,15 @@
 # Thành viên và phân công · Day 28 Track 3
 
-- Tên nhóm:
-- Mã nhóm (ghi giống hệt trong `TEAM.txt`):
+- Tên nhóm: Nguyễn Hoàng Ân (làm cá nhân)
+- Mã nhóm (ghi giống hệt trong `TEAM.txt`): 2A202604025
 
 | Họ và tên | MSHV | Vai | Phần việc |
 | --- | --- | --- | --- |
-| | | | |
+| Nguyễn Hoàng Ân | 2202604025 | P1 | `starter/contracts.py` (CP1) |
+| Nguyễn Hoàng Ân | 2202604025 | P2 | `starter/full_chain.py`, `starter/compare.py` (CP2, CP4) |
+| Nguyễn Hoàng Ân | 2202604025 | P3 | `starter/attribution.py` (CP3) |
+| Nguyễn Hoàng Ân | 2202604025 | P4 | `product/*.py`, sửa B1–B5 (CP4) |
+| Nguyễn Hoàng Ân | 2202604025 | P5 | `starter/readiness.py`, hồ sơ, demo (CP0, CP5, CP6) |
 
 | Mã | Vai | Dẫn chặng | Việc chính |
 | --- | --- | --- | --- |
