@@ -23,17 +23,19 @@ def parse(transcript: str) -> dict:
         digits: list[str] = []
         used: list[str] = []
         for tok in tokens:
-            if tok in FILLERS:                 # bỏ từ đệm
-                used.append(tok)
-                continue
+            # B1: xét chữ số TRƯỚC từ đệm. Trong dãy số sau "đê hát", "không" là số 0,
+            # không phải từ đệm; nếu xét từ đệm trước thì "hai không bảy" thành DH-27.
             if tok in WORD2DIGIT:
                 digits.append(WORD2DIGIT[tok])
                 used.append(tok)
+            elif tok in FILLERS:               # bỏ từ đệm
+                used.append(tok)
+                continue
             else:
                 break
             if len(digits) == 3:
                 break
-        if digits:
+        if len(digits) == 3:                   # đọc dở (thiếu chữ số) thì không đoán: để ask_back
             span = transcript[pos:pos + len("đê hát ") + len(" ".join(used))]
             out.update(order_id="DH-" + "".join(digits), confidence=0.8, evidence=span, ask_back=False)
     return out
