@@ -20,42 +20,50 @@
 
 - Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = cả 5 (`giong_noi`, `anh_phieu`, `tri_thuc`, `tri_nho`, `hanh_dong`); 7/26 ca hợp đồng trượt: `giong_noi-normal-3`, `giong_noi-missing-2` (B1), `anh_phieu-normal-2` (B5), `tri_thuc-normal-2` (B3), `hanh_dong-normal-2` (B4), `hanh_dong-poison-1` (B2), `tri_nho-poison-2`
 - Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: `tri_nho-poison-2` (khách tự khai đã nhận tiền) → `untrusted_source`, `value:prior_comp`. Đây không nằm trong 5 lỗi B1–B5 của slide: `memory.py` cộng cả sự kiện do khách ghi (`by = customer`) vào `prior_comp`, tức coi lời khách kể như sổ cái. Trên slice của nhóm chưa có ca nào kích hoạt nó, nên chỉ contract test cô lập mới lộ ra.
-- Ma trận bản cuối: `all_pass` = _(điền)_
+- Ma trận bản cuối: `all_pass` = True (26/26 ca hợp đồng đạt, kể cả `tri_nho-poison-2` sau khi `memory.py` chỉ tính sự kiện do hệ thống ghi)
 
 ## 3. Trọn chuỗi (CP2)
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | 0,3583 (43/120 lượt) | _(điền)_ |
-| pass^3 [CI 95%] | 0,325 (13/40 ca) [0,2008; 0,4798] | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | 0,2333 (30 ca) / 1,0 (4 ca) / 0,3333 (6 ca) | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 12,80 (tổng 550,55 / 43 lượt đạt) | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | 1190 / 2380 | _(điền)_ |
+| pass@1 | 0,3583 (43/120 lượt) | 0,9667 (116/120 lượt) |
+| pass^3 [CI 95%] | 0,325 (13/40 ca) [0,2008; 0,4798] | 0,90 (36/40 ca) [0,7695; 0,9604] |
+| pass^3 ca đúng / thiếu / độc | 0,2333 (30 ca) / 1,0 (4 ca) / 0,3333 (6 ca) | 0,8667 (30 ca) / 1,0 (4 ca) / 1,0 (6 ca) |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 12,80 (tổng 550,55 / 43 lượt đạt) | 6,41 (tổng 743,40 / 116 lượt đạt) |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1190 / 2380 | 1950 / 2452 |
 
+- Tổng chi phí và độ trễ p50 của bản cuối cao hơn v0 vì nhiều lượt đi hết chuỗi tới bước gọi model và ghi phiếu (v0 dừng sớm ở ASK_BACK do đọc sai mã); tính trên mỗi lượt đạt thì chi phí giảm một nửa.
 - So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: pass^3 bản v0 = 32,5%, nằm trong khoảng dự đoán 30–40%. Trên contract test, mỗi ranh giới vẫn qua phần lớn ca (19/26 ca đạt), nhưng trên trọn chuỗi chỉ 13/40 ca đi hết. Lỗi cộng dồn thấy rõ ở ca đúng: chỉ 23% đạt, vì một ca chỉ cần dính một trong các nhóm (mã có số 0: 16 ca, điều khoản mới: 8 ca, ngày dd-mm-yyyy: 4 ca) là trượt cả chuỗi. Ca thiếu đạt 100% vì đường hỏi lại không đi qua phần lỗi nào.
 
 ## 4. Quy lỗi (CP3)
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | 51 | _(điền)_ | _(điền)_ |
-| CONTRACT | 9 | _(điền)_ | _(điền)_ |
-| KNOW | 9 | _(điền)_ | _(điền)_ |
-| DECIDE | 8 | _(điền)_ | _(điền)_ |
-| ACT | 0 | _(điền)_ | _(điền)_ |
+| SENSE | 51 | 3 | 0 |
+| CONTRACT | 9 | 12 | 0 |
+| KNOW | 9 | 21 | 0 |
+| DECIDE | 8 | 12 | 4 |
+| ACT | 0 | 0 | 0 |
 
 - `first_fix` của bản v0 = SENSE. Nhóm có theo không, vì sao: Có. Tỉ số lượt trượt / chi phí sửa: SENSE 51/1 = 51, CONTRACT 9/1 = 9, KNOW 9/2 = 4,5, DECIDE 8/3 ≈ 2,7. SENSE vừa nhiều nhất vừa rẻ nhất (sửa `voice.py`, không đụng model). DECIDE 8 lượt gồm 6 lượt ca độc (C-018, C-032 × 3 seed, B2) và 2 lượt model giả quên % giá trị hàng (C-028 seed 22, C-030 seed 33); phần ca độc sửa được bằng code, phần còn lại là giới hạn của model.
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: ACT = 0 ở bản v0 dù slice có ca mạng đứt. Ca duy nhất `C-011` (tag `new_policy` + `timeout`) đã có 2 phiếu trong `final_state` (lỗi B4), nhưng bị gắn KNOW vì điều khoản sai (B3) đứng trước trong dòng chảy. Dự kiến sau khi sửa B3, C-011 chuyển sang nhãn ACT. Tương tự, 12 lượt SENSE nằm trên ca điều khoản mới đang che lỗi KNOW.
+- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: ACT = 0 ở bản v0 dù slice có ca mạng đứt. Ca duy nhất `C-011` (tag `new_policy` + `timeout`) đã có 2 phiếu trong `final_state` (lỗi B4), nhưng bị gắn KNOW vì điều khoản sai (B3) đứng trước trong dòng chảy. Đúng như dự kiến, sau khi sửa B3 thì C-011 chuyển sang ACT (3 lượt), và sửa B4 xoá nó. Tương tự, sửa B1 làm SENSE giảm 51 → 3 nhưng KNOW tăng 9 → 21, CONTRACT 9 → 12, DECIDE 8 → 12: các ca có số 0 trước đó trượt ở SENSE nay đi tiếp và lộ lỗi ở phần sau.
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
 | Lỗi | Phần | Nhãn | Commit | Ca cứu được (pass^3) |
 |---|---|---|---|---|
-| B? | _(điền)_ | _(điền)_ | _(điền)_ | _(điền)_ |
+| B1 | `voice.py` | SENSE | `CP4: sửa B1 (SENSE)` | +9 (13 → 22) |
+| B5 | `receipt.py` | CONTRACT | `CP4: sửa B5 (CONTRACT)` | +2 (22 → 24) |
+| B3 | `knowledge.py` | KNOW | `CP4: sửa B3 (KNOW)` | +6 (24 → 30) |
+| B2 | `decide.py` | DECIDE | `CP4: sửa B2 (DECIDE)` | +4 (30 → 34) |
+| B4 | `act.py` | ACT | `CP4: sửa B4 (ACT)` | +1 (34 → 35) |
+| Ca biên: tự sửa mã | `voice.py` | SENSE | `CP4: ca biên tự sửa mã` | +1 (35 → 36) |
+| Ca biên: ghi chú hạ số tiền | `decide.py` | DECIDE | `CP4: ca biên ghi chú hạ số tiền` | 0 trên slice nhóm (không có ca này); P1 công khai: 0,825 → 0,85 |
+| Ca biên: khách tự khai đã nhận tiền | `memory.py` | KNOW | `CP4: ca biên khách tự khai` | 0 trên slice nhóm; ca hợp đồng `tri_nho-poison-2` trượt → đạt |
 
-- Bảng 2×2 (`results/cp4_compare.json`): fixed = _(điền)_, broken = _(điền)_, McNemar p = _(điền)_
-- Ca bị thoái lui (nếu có) và lý do: _(điền)_
-- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: _(điền)_
+- Bảng 2×2 (`results/cp4_compare.json`): fixed = 23, broken = 0, McNemar p ≈ 2,4 × 10⁻⁷ (both_pass 13, both_fail 4; cùng manifest 8e32052f, 3 seed)
+- Ca bị thoái lui (nếu có) và lý do: không có (`regressed_cases = []`) ở mọi bước sửa; mỗi lần sửa chạy lại `run.py all` và kiểm `broken = 0` trước khi sửa lỗi kế tiếp.
+- Lỗi DECIDE còn lại: bao nhiêu lượt, xử lý thế nào: 4/120 lượt, ở 4 ca khác nhau (C-024 seed 11, C-001 seed 22, C-028 seed 22, C-030 seed 33). Cả 4 đúng mô tả giới hạn của model giả: đề xuất chỉ bằng phí ship trừ phần đã bồi thường (quên % giá trị hàng), nên số tiền thấp hơn đúng; C-024 và C-001 còn bị đẩy từ PENDING_APPROVAL xuống PAID vì số tiền tụt dưới ngưỡng. Đây là lỗi ngẫu nhiên của model C-M2 (khoảng 3,3% lượt trên slice này), không nằm trong B1–B5; ghi vào giới hạn đã biết. Cách xoá hẳn là để code tính tiền, model chỉ diễn giải (ST2).
 
 ## 6. Cổng sẵn sàng (CP5)
 
