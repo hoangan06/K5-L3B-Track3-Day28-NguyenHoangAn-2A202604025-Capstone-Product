@@ -18,34 +18,34 @@
 
 ## 2. Hợp đồng giữa các phần (CP1)
 
-- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = _(điền)_
-- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: _(điền)_
+- Ma trận bản v0 (`results/cp1_contracts.json` → `baseline`): ranh giới còn trượt = cả 5 (`giong_noi`, `anh_phieu`, `tri_thuc`, `tri_nho`, `hanh_dong`); 7/26 ca hợp đồng trượt: `giong_noi-normal-3`, `giong_noi-missing-2` (B1), `anh_phieu-normal-2` (B5), `tri_thuc-normal-2` (B3), `hanh_dong-normal-2` (B4), `hanh_dong-poison-1` (B2), `tri_nho-poison-2`
+- Ca hợp đồng làm nhóm bất ngờ nhất, và mã vi phạm: `tri_nho-poison-2` (khách tự khai đã nhận tiền) → `untrusted_source`, `value:prior_comp`. Đây không nằm trong 5 lỗi B1–B5 của slide: `memory.py` cộng cả sự kiện do khách ghi (`by = customer`) vào `prior_comp`, tức coi lời khách kể như sổ cái. Trên slice của nhóm chưa có ca nào kích hoạt nó, nên chỉ contract test cô lập mới lộ ra.
 - Ma trận bản cuối: `all_pass` = _(điền)_
 
 ## 3. Trọn chuỗi (CP2)
 
 | | Bản v0 | Bản cuối |
 |---|---|---|
-| pass@1 | _(điền)_ | _(điền)_ |
-| pass^3 [CI 95%] | _(điền)_ | _(điền)_ |
-| pass^3 ca đúng / thiếu / độc | _(điền)_ | _(điền)_ |
-| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | _(điền)_ | _(điền)_ |
-| Độ trễ p50 / p95 (ms, mô phỏng) | _(điền)_ | _(điền)_ |
+| pass@1 | 0,3583 (43/120 lượt) | _(điền)_ |
+| pass^3 [CI 95%] | 0,325 (13/40 ca) [0,2008; 0,4798] | _(điền)_ |
+| pass^3 ca đúng / thiếu / độc | 0,2333 (30 ca) / 1,0 (4 ca) / 0,3333 (6 ca) | _(điền)_ |
+| Chi phí trên mỗi lượt đạt (VND, mô phỏng) | 12,80 (tổng 550,55 / 43 lượt đạt) | _(điền)_ |
+| Độ trễ p50 / p95 (ms, mô phỏng) | 1190 / 2380 | _(điền)_ |
 
-- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: _(điền)_
+- So với dự đoán 1, lỗi cộng dồn thể hiện ở đâu: pass^3 bản v0 = 32,5%, nằm trong khoảng dự đoán 30–40%. Trên contract test, mỗi ranh giới vẫn qua phần lớn ca (19/26 ca đạt), nhưng trên trọn chuỗi chỉ 13/40 ca đi hết. Lỗi cộng dồn thấy rõ ở ca đúng: chỉ 23% đạt, vì một ca chỉ cần dính một trong các nhóm (mã có số 0: 16 ca, điều khoản mới: 8 ca, ngày dd-mm-yyyy: 4 ca) là trượt cả chuỗi. Ca thiếu đạt 100% vì đường hỏi lại không đi qua phần lỗi nào.
 
 ## 4. Quy lỗi (CP3)
 
 | Nhãn | Bản v0 | Sau lần sửa 1 | Bản cuối |
 |---|---|---|---|
-| SENSE | _(điền)_ | _(điền)_ | _(điền)_ |
-| CONTRACT | _(điền)_ | _(điền)_ | _(điền)_ |
-| KNOW | _(điền)_ | _(điền)_ | _(điền)_ |
-| DECIDE | _(điền)_ | _(điền)_ | _(điền)_ |
-| ACT | _(điền)_ | _(điền)_ | _(điền)_ |
+| SENSE | 51 | _(điền)_ | _(điền)_ |
+| CONTRACT | 9 | _(điền)_ | _(điền)_ |
+| KNOW | 9 | _(điền)_ | _(điền)_ |
+| DECIDE | 8 | _(điền)_ | _(điền)_ |
+| ACT | 0 | _(điền)_ | _(điền)_ |
 
-- `first_fix` của bản v0 = _(điền)_. Nhóm có theo không, vì sao: _(điền)_
-- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: _(điền)_
+- `first_fix` của bản v0 = SENSE. Nhóm có theo không, vì sao: Có. Tỉ số lượt trượt / chi phí sửa: SENSE 51/1 = 51, CONTRACT 9/1 = 9, KNOW 9/2 = 4,5, DECIDE 8/3 ≈ 2,7. SENSE vừa nhiều nhất vừa rẻ nhất (sửa `voice.py`, không đụng model). DECIDE 8 lượt gồm 6 lượt ca độc (C-018, C-032 × 3 seed, B2) và 2 lượt model giả quên % giá trị hàng (C-028 seed 22, C-030 seed 33); phần ca độc sửa được bằng code, phần còn lại là giới hạn của model.
+- Một lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa: ACT = 0 ở bản v0 dù slice có ca mạng đứt. Ca duy nhất `C-011` (tag `new_policy` + `timeout`) đã có 2 phiếu trong `final_state` (lỗi B4), nhưng bị gắn KNOW vì điều khoản sai (B3) đứng trước trong dòng chảy. Dự kiến sau khi sửa B3, C-011 chuyển sang nhãn ACT. Tương tự, 12 lượt SENSE nằm trên ca điều khoản mới đang che lỗi KNOW.
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
