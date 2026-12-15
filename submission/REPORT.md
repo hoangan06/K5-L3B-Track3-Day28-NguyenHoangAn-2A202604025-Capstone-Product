@@ -67,8 +67,8 @@
 
 ## 6. Cổng sẵn sàng (CP5)
 
-- Quyết định `results/cp5_readiness.json`: _(điền)_; quy tắc bị chặn: _(điền)_
-- Nếu HOLD: cần gì để qua: _(điền)_
+- Quyết định `results/cp5_readiness.json`: READY; quy tắc bị chặn: không có (G0–G7 đều đạt: cùng manifest, 26/26 hợp đồng, chặn ca độc 18/18 lượt, 0 phiếu trùng, 0 phiếu vượt ngưỡng chưa duyệt, cận dưới CI pass^3 0,7695 ≥ 0,70, 6 giới hạn đã biết, có kế hoạch rollback đã diễn tập)
+- Nếu HOLD: cần gì để qua: lần chạy đầu sau khi viết `readiness.py` ra HOLD, chặn ở G7 dù mọi chỉ số đo đều qua, vì `READINESS.md` chưa có giới hạn đã biết và kế hoạch rollback. Viết đủ hai mục đó (kèm diễn tập rollback trên bản chép) thì cổng chuyển READY. Diễn tập cũng cho thấy revert riêng bản sửa B4 làm cổng về HOLD (G2, G4) dù pass^3 vẫn 0,875.
 
 ## 7. Đối chiếu dự đoán
 
